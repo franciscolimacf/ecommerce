@@ -4,7 +4,7 @@ import br.com.ecommer.application.port.in.CreateOrderUseCase;
 import br.com.ecommer.domain.DeliveryAddress;
 import br.com.ecommer.domain.Order;
 import br.com.ecommer.domain.OrderItem;
-import br.com.ecommer.utils.ModelMapperConvert;
+import br.com.ecommer.utils.Converter;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,14 +19,14 @@ import java.util.List;
 public class OrderController {
 
     private final CreateOrderUseCase createOrderUseCase;
-    private final ModelMapperConvert modelMapperConverter;
+    private final Converter converter;
 
     @PostMapping("/create")
     public ResponseEntity<CreateOrderResponse> createOrder(@RequestHeader("x-Tenant-ID") String tenantId,
                                       @Valid @RequestBody CreateOrderRequest createOrderRequest) {
 
-        var deliveryRequest = (DeliveryAddress) this.modelMapperConverter.convertObject(createOrderRequest.deliveryAddress(), DeliveryAddress.class);
-        var itemsOrderRequest = (List<OrderItem>) this.modelMapperConverter.convertList(createOrderRequest.items(), OrderItem.class);
+        var deliveryRequest = converter.ConvertDeliveryRequestToDeliveryDomain(createOrderRequest.deliveryAddress());
+        var itemsOrderRequest = converter.ConvertListItemRequestToListItemDomain(createOrderRequest.items());
 
         var orderId = createOrderUseCase.createOrderCommand( new CreateOrderUseCase.CreateOrderCommand(
                 tenantId, createOrderRequest.customerId(),

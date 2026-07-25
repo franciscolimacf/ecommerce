@@ -2,7 +2,7 @@ package br.com.ecommer.adapter.out.db;
 
 import br.com.ecommer.application.port.out.OutboxRepositoryPort;
 import br.com.ecommer.domain.OutboxEvent;
-import br.com.ecommer.utils.ModelMapperConvert;
+import br.com.ecommer.utils.Converter;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.validator.internal.constraintvalidators.hv.EANValidator;
 import org.springframework.data.domain.Limit;
@@ -18,14 +18,14 @@ import static java.util.stream.Collectors.toList;
 public class OutboxPersistenceAdapter implements OutboxRepositoryPort {
 
     private final OutboxRepository outboxRepository;
-    private final ModelMapperConvert modelMapperConverter;
+    private final Converter converter;
 
     @Override
     public OutboxEvent save(OutboxEvent outboxEvent) {
-        var entityOutbox = (OutboxEntity) this.modelMapperConverter.convertObject(outboxEvent, OutboxEntity.class);
+        var entityOutbox = converter.ConvertOutboxEventToOutboxEntity(outboxEvent);
         var entitySaved = this.outboxRepository.save(entityOutbox);
 
-        return (OutboxEvent) this.modelMapperConverter.convertObject(entitySaved, OutboxEvent.class);
+        return converter.ConvertOutboxEntityToOutboxEvent(entitySaved);
     }
 
     @Override
@@ -38,8 +38,6 @@ public class OutboxPersistenceAdapter implements OutboxRepositoryPort {
     @Override
     public List<OutboxEvent> findUnpressedBatch(int limit) {
         return this.outboxRepository.findByProcessedFalseOrderByCreatedAtAsc(Limit.of(limit))
-                .stream().map(entity ->
-                        (OutboxEvent) this.modelMapperConverter
-                                .convertObject(entity, OutboxEvent.class)).toList();
+                .stream().map(converter::ConvertOutboxEntityToOutboxEvent).toList();
     }
 }

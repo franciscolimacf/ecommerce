@@ -2,7 +2,7 @@ package br.com.ecommer.adapter.out.db;
 
 import br.com.ecommer.application.port.out.OrderRepositoryPort;
 import br.com.ecommer.domain.Order;
-import br.com.ecommer.utils.ModelMapperConvert;
+import br.com.ecommer.utils.Converter;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -11,26 +11,16 @@ import org.springframework.stereotype.Repository;
 public class OrderPersistenceAdapter implements OrderRepositoryPort {
 
     private final OrderRepository orderRepository;
-    private final ModelMapperConvert modelMapperConverter;
+    private final Converter converter;
 
     @Override
     public Order save(Order orderDomain) {
 
-        var entity = OrderEntity
-                .builder()
-                .status(orderDomain.status())
-                .createdAt(orderDomain.createdAt())
-                .tenantId(orderDomain.tenantId())
-                .customerId(orderDomain.customerId())
-                .totalAmount(orderDomain.totalAmount())
-                .itemsJson(orderDomain.items().toString())
-                .deliveryAddressJson(orderDomain.deliveryAddress().toString())
-                .build();
-
+        var entity = converter.ConvertOrderDomainToOrderEntity(orderDomain);
         var entitySaved = this.orderRepository.save(entity);
         
 
-        return (Order) this.modelMapperConverter.convertObject(entitySaved, Order.class);
+        return converter.ConvertOrderEntityToOrderDomain(entitySaved);
 
     }
 }

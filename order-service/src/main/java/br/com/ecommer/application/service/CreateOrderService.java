@@ -6,7 +6,6 @@ import br.com.ecommer.application.port.out.OutboxRepositoryPort;
 import br.com.ecommer.domain.Order;
 import br.com.ecommer.domain.OrderItem;
 import br.com.ecommer.domain.OutboxEvent;
-import br.com.ecommer.utils.ModelMapperConvert;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import org.springframework.stereotype.Service;
@@ -25,7 +24,6 @@ public class CreateOrderService implements CreateOrderUseCase {
 
     private final OrderRepositoryPort orderRepositoryPort;
     private final OutboxRepositoryPort outboxRepositoryPort;
-    private final ModelMapperConvert modelMapperConverter;
     private final ObjectMapper objectMapper;
 
     @Override

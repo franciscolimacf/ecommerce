@@ -1,8 +1,11 @@
 package br.com.ecommer.domain;
 
+import lombok.Builder;
+
 import java.time.Instant;
 import java.util.UUID;
 
+@Builder
 public record OutboxEvent(
    UUID eventId,
    String eventType,
